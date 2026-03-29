@@ -1,0 +1,22 @@
+{
+    "type": "MOD",
+    "title": "Islands",
+    "name": "islands",
+    "short_description": "lua mapgen featuring tropical islands and vast ocean",
+    "dev_state": "ACTIVELY_DEVELOPED",
+    "ai_disclosure": "NONE",
+    "tags": [
+        "custom_mapgen"
+    ],
+    "content_warnings": [],
+    "license": "MIT",
+    "media_license": "CC-BY-SA-3.0",
+    "long_description": "**Usage: This mod has to be enabled before the world is entered for the first time, otherwise there are going to be terrain generation errors**  \n\nA lua mapgen featuring tropical islands and lots of water. Best used with [sailing kit](https://content.luanti.org/packages/Termos/sailing_kit/)  \n\nRecommended settings:  \n- **Tone mapping - off**   -  Important!<br>\n- Mip mapping - on<br>\n- Texture filtering - off <br>\n\nUpdate 210315: restore previous light curve settings on shutdown </br>\nUpdate 210301: improved compatibility with other mods dependent on default ([water_life](https://content.luanti.org/packages/Gundul/water_life/), farming). MT 5.4.0 compatibility </br>\nUpdate 210205: Fixed: The previous release used an old version.\n\n",
+    "repo": "https://github.com/TheTermos/islands",
+    "website": null,
+    "issue_tracker": "https://github.com/TheTermos/islands/issues/new/choose/",
+    "forums": 23423,
+    "video_url": null,
+    "donate_url": null,
+    "translation_url": null
+}
