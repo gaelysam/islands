@@ -2,10 +2,11 @@ local common = dofile(core.get_modpath(core.get_current_modname()) .. '/common.l
 
 local convex = true
 
+local min = math.min
+local max = math.max
 local ceil = math.ceil
 local random = math.random
 
-local base_heightmap = {}
 local result_heightmap = {}
 
 -- Get the content IDs for the nodes used.
@@ -98,7 +99,6 @@ minetest.register_on_generated(function(vm, minp, maxp, seed)
 			local theight = isln_terrain[i] + (convex and isln_var[i] or 0)
 			local hheight = isln_hills[i]
 			local cheight = isln_cliffs[i]
-			base_heightmap[i]=theight
 			result_heightmap[i]=get_terrain_height(theight,hheight,cheight)
 			i = i + 1
 		end
@@ -106,30 +106,28 @@ minetest.register_on_generated(function(vm, minp, maxp, seed)
 
 	i = 1
 	local noise_ystride = maxp.x - minp.x + 1
+	local map_ystride = area.ystride
 	for z = minp.z, maxp.z do
-		for y = minp.y, maxp.y do
-			local vi = area:index(minp.x, y, z)
-			for x = minp.x, maxp.x do
-				local bheight = base_heightmap[i]
-				local theight = result_heightmap[i]
+		for x = minp.x, maxp.x do
+			local theight = result_heightmap[i]
 
-				local dirt = (theight > 2 and theight < hills_thresh and isln_trees[i] > 0) and c_dirt_l or c_dirt_g
+			local dirt = (theight > 2 and theight < hills_thresh and isln_trees[i] > 0) and c_dirt_l or c_dirt_g
 
-				if theight > y then
+			local y_land = ceil(theight)
+			local vi = area:index(x, minp.y, z)
+			for y = minp.y, min(max(y_land, 1), maxp.y) do
+				if y < y_land then
 					data[vi] = c_stone
-				elseif y==ceil(theight) then
-					data[vi]= y < -3 and c_sand_dark or y<4 and c_sand or (y<60-random(3) and dirt or c_snow)
+				elseif y==y_land then
+					data[vi] = y < -3 and c_sand_dark or y<4 and c_sand or (y<60-random(3) and dirt or c_snow)
 				elseif y <= 1 then
 					data[vi] = c_water
 				end
 
-				i = i + 1
-				vi = vi + 1
+				vi = vi + map_ystride
 			end
 
-			if y < maxp.y then
-				i = i - noise_ystride
-			end
+			i = i + 1
 		end
 	end
 
