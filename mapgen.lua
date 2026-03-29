@@ -11,14 +11,14 @@ local result_heightmap = {}
 
 -- Get the content IDs for the nodes used.
 
-local c_stone = minetest.get_content_id("default:stone")
-local c_sand = minetest.get_content_id("default:sand")
-local c_sand_dark = minetest.get_content_id("islands:seabed")
-local c_dirt = minetest.get_content_id("default:dirt")
-local c_dirt_g = minetest.get_content_id("default:dirt_with_grass")
-local c_dirt_l = minetest.get_content_id("default:dirt_with_rainforest_litter")
-local c_snow = minetest.get_content_id("default:dirt_with_snow")
-local c_water     = minetest.get_content_id("default:water_source")
+local c_stone = core.get_content_id("default:stone")
+local c_sand = core.get_content_id("default:sand")
+local c_sand_dark = core.get_content_id("islands:seabed")
+local c_dirt = core.get_content_id("default:dirt")
+local c_dirt_g = core.get_content_id("default:dirt_with_grass")
+local c_dirt_l = core.get_content_id("default:dirt_with_rainforest_litter")
+local c_snow = core.get_content_id("default:dirt_with_snow")
+local c_water     = core.get_content_id("default:water_source")
 
 
 -- Initialize noise object to nil. It will be created once only during the
@@ -56,7 +56,7 @@ local hills_thresh = common.hills_thresh
 local init = false
 -- 'minp' and 'maxp' are the minimum and maximum positions of the mapchunk that
 -- define the 3D volume.
-minetest.register_on_generated(function(vm, minp, maxp, seed)
+core.register_on_generated(function(vm, minp, maxp, seed)
 	-- Start time of mapchunk generation.
 	local t0 = os.clock()
 
@@ -132,8 +132,8 @@ minetest.register_on_generated(function(vm, minp, maxp, seed)
 	end
 
 	vm:set_data(data)
-	minetest.generate_decorations(vm)
-	minetest.generate_ores(vm)
+	core.generate_decorations(vm)
+	core.generate_ores(vm)
 	vm:update_liquids()
 	vm:calc_lighting()
 --	vm:update_liquids()

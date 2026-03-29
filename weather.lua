@@ -1,7 +1,7 @@
 islands.weathertimer = 0
 
 local function get_adjusted_light(atime)
-	atime = atime or minetest.get_timeofday()
+	atime = atime or core.get_timeofday()
 	atime = math.abs(atime-0.5)
 	local light
 	if atime < 0.23 then
@@ -13,20 +13,20 @@ local function get_adjusted_light(atime)
 	end
 end
 
-minetest.register_on_joinplayer(function(plyr)
+core.register_on_joinplayer(function(plyr)
 	plyr:override_day_night_ratio(get_adjusted_light())
 --	plyr:set_sky({sky_color={day_sky="#00D3F0"}})
 	plyr:set_sky({sky_color={day_sky="#01C7EC",night_sky="#00FFFF",dawn_sky="#00AAFF"}})
 	plyr:set_clouds({density=0.3})
 end)
 
-minetest.register_globalstep(function(dtime)
+core.register_globalstep(function(dtime)
 	islands.weathertimer = islands.weathertimer + dtime
 	if islands.weathertimer > 5 then
 		islands.weathertimer = 0
 		
-		local curtime = minetest.get_timeofday()
-		local prefs = minetest.get_connected_players()
+		local curtime = core.get_timeofday()
+		local prefs = core.get_connected_players()
 		for _,plyr in ipairs(prefs) do
 			plyr:override_day_night_ratio(get_adjusted_light(curtime))
 		end

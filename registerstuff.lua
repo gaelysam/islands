@@ -8,46 +8,46 @@ local min = math.min
 local max = math.max
 local random = math.random
 
-local mpath = minetest.get_modpath('islands')
-local dbg = minetest.chat_send_all
-local rnodes = minetest.registered_nodes
+local mpath = core.get_modpath('islands')
+local dbg = core.chat_send_all
+local rnodes = core.registered_nodes
 
-minetest.clear_registered_decorations()
+core.clear_registered_decorations()
 
-minetest.set_mapgen_setting("mg_biome_np_heat", 
+core.set_mapgen_setting("mg_biome_np_heat",
 "90,0,(1000,1000,1000),5349,3,0.5,2",
 true)
 
-minetest.set_mapgen_setting("mg_biome_np_humidity", 
+core.set_mapgen_setting("mg_biome_np_humidity",
 "54,10,(1000,1000,1000),5349,3,0.5,2",
 true)
 
 islands.settings_bkp = {}
-islands.settings_bkp.lighting_alpha = minetest.settings:get('lighting_alpha')
-islands.settings_bkp.lighting_beta = minetest.settings:get('lighting_beta')
-islands.settings_bkp.lighting_boost = minetest.settings:get('lighting_boost')
-islands.settings_bkp.lighting_boost_center = minetest.settings:get('lighting_boost_center')
-islands.settings_bkp.lighting_boost_spread = minetest.settings:get('lighting_boost_spread')
+islands.settings_bkp.lighting_alpha = core.settings:get('lighting_alpha')
+islands.settings_bkp.lighting_beta = core.settings:get('lighting_beta')
+islands.settings_bkp.lighting_boost = core.settings:get('lighting_boost')
+islands.settings_bkp.lighting_boost_center = core.settings:get('lighting_boost_center')
+islands.settings_bkp.lighting_boost_spread = core.settings:get('lighting_boost_spread')
 
-minetest.after(0,function()
-	minetest.settings:set('lighting_alpha',0.5)
-	minetest.settings:set('lighting_beta',3)
-	minetest.settings:set('lighting_boost',0.15)
-	minetest.settings:set('lighting_boost_center',0.5)
-	minetest.settings:set('lighting_boost_spread',0.2)
+core.after(0,function()
+	core.settings:set('lighting_alpha',0.5)
+	core.settings:set('lighting_beta',3)
+	core.settings:set('lighting_boost',0.15)
+	core.settings:set('lighting_boost_center',0.5)
+	core.settings:set('lighting_boost_spread',0.2)
 end)
 
-minetest.register_on_shutdown(function()
+core.register_on_shutdown(function()
 	for k,v in pairs(islands.settings_bkp) do
-		minetest.settings:set(k,v)
+		core.settings:set(k,v)
 	end
 end)
 
 local function dig_up(pos, node, metadata, digger)
 	pos.y = pos.y+1
-	local node2 = minetest.get_node(pos)
+	local node2 = core.get_node(pos)
 	if node2 and (node2.name == "islands:underbrush" or rnodes[node2.name].drawtype == "plantlike") then
-		minetest.dig_node(pos)
+		core.dig_node(pos)
 	end
 end
 
@@ -92,7 +92,7 @@ minetest.register_node("islands:dirt_with_grass_palm", {
 	
 })	--]]
 
-minetest.register_node("islands:seabed", {
+core.register_node("islands:seabed", {
 	description = "Seabed",
 	tiles = {"seabed.png"},
 	groups = {crumbly = 3, falling_node = 1, sand = 1},
@@ -126,7 +126,7 @@ minetest.register_node("islands:dirt_with_snow", {
 	}),
 })	--]]
 
-minetest.register_node("islands:palm_tree", {
+core.register_node("islands:palm_tree", {
 	description = "Palm Tree",
 	tiles = {"palm_tree_top.png", "palm_tree_top.png",
 		"palm_tree.png"},
@@ -135,10 +135,10 @@ minetest.register_node("islands:palm_tree", {
 	groups = {tree = 1, choppy = 2, oddly_breakable_by_hand = 1, flammable = 2},
 	sounds = default.node_sound_wood_defaults(),
 
-	on_place = minetest.rotate_node
+	on_place = core.rotate_node
 })
 
-minetest.register_node("islands:palm_leaves", {
+core.register_node("islands:palm_leaves", {
 	description = ("Uspen Tree Leaves"),
 --	drawtype = "allfaces_optional",
 	drawtype = "nodebox",
@@ -166,7 +166,7 @@ minetest.register_node("islands:palm_leaves", {
 	end,	--]]
 })
 
-minetest.register_node("islands:palm_leaves2", {
+core.register_node("islands:palm_leaves2", {
 	description = ("Uspen Tree Leaves"),
 --	drawtype = "allfaces_optional",
 	drawtype = "nodebox",
@@ -196,7 +196,7 @@ minetest.register_node("islands:palm_leaves2", {
 })
 
 
-minetest.register_node("islands:leaves", {
+core.register_node("islands:leaves", {
 	description = "Leaves",
 	drawtype = "allfaces_optional",
 	waving = 2,
@@ -207,7 +207,7 @@ minetest.register_node("islands:leaves", {
 	sounds = default.node_sound_leaves_defaults(),
 })
 
-minetest.register_node("islands:twigs", {
+core.register_node("islands:twigs", {
 	description = "Twigs",
 	drawtype = "allfaces_optional",
 	waving = 0,
@@ -219,7 +219,7 @@ minetest.register_node("islands:twigs", {
 
 })
 
-minetest.register_node("islands:underbrush", {
+core.register_node("islands:underbrush", {
 	description = ("Underbrush"),
 	drawtype = "nodebox",
 	node_box ={
@@ -244,7 +244,7 @@ minetest.register_node("islands:underbrush", {
 
 })
 
-minetest.register_node("islands:palm_small_bottom", {
+core.register_node("islands:palm_small_bottom", {
 	description = ("Young palm"),
 	drawtype = "plantlike",
 	selection_box = {
@@ -262,7 +262,7 @@ minetest.register_node("islands:palm_small_bottom", {
 	after_dig_node = dig_up,
 })
 
-minetest.register_node("islands:palm_small_top", {
+core.register_node("islands:palm_small_top", {
 	description = ("Young palm"),
 	drawtype = "plantlike",
 	tiles = {"palm_small_top.png"},
@@ -276,7 +276,7 @@ minetest.register_node("islands:palm_small_top", {
 	sounds = default.node_sound_leaves_defaults(),
 })
 
-minetest.register_node("islands:wood", {
+core.register_node("islands:wood", {
 	description = "Wood Planks",
 	paramtype2 = "facedir",
 	place_param2 = 0,
@@ -286,7 +286,7 @@ minetest.register_node("islands:wood", {
 	sounds = default.node_sound_wood_defaults(),
 })
 
-minetest.register_node("islands:grass", {
+core.register_node("islands:grass", {
 	description = ("Grass"),
 	drawtype = "plantlike",
 	tiles = {"islands_tall_grass.png"},
@@ -304,7 +304,7 @@ minetest.register_node("islands:grass", {
 	sounds = default.node_sound_leaves_defaults(),
 })
 
-minetest.register_node(":default:water_source", {
+core.register_node(":default:water_source", {
 	description = "Water Source",
 	drawtype = "liquid",
 	waving = 3,
@@ -331,7 +331,7 @@ minetest.register_node(":default:water_source", {
 		},
 	},
 --	alpha = 215,
-	use_texture_alpha = true,
+	use_texture_alpha = "blend",
 	sunlight_propagates = true,
 	paramtype = "light",
 	walkable = false,
@@ -350,7 +350,7 @@ minetest.register_node(":default:water_source", {
 	sounds = default.node_sound_water_defaults(),
 })
 
-minetest.register_decoration({
+core.register_decoration({
 	name = "islands:palm_tree_tall",
 	deco_type = "schematic",
 	place_on = {"default:dirt_with_rainforest_litter"},
@@ -370,7 +370,7 @@ minetest.register_decoration({
 	flags = "place_center_x, place_center_z",
 })
 
-minetest.register_decoration({
+core.register_decoration({
 	name = "islands:palm_tree",
 	deco_type = "schematic",
 	place_on = {"default:dirt_with_rainforest_litter"},
@@ -390,7 +390,7 @@ minetest.register_decoration({
 	flags = "place_center_x, place_center_z",
 })
 
-minetest.register_decoration({
+core.register_decoration({
 	name = "islands:tree",
 	deco_type = "schematic",
 	place_on = {"default:dirt_with_rainforest_litter"},
@@ -410,7 +410,7 @@ minetest.register_decoration({
 	flags = "place_center_x, place_center_z",
 })
 
-minetest.register_decoration({
+core.register_decoration({
 	name = "islands:palm_tree_small",
 	deco_type = "schematic",
 	place_on = {"default:dirt_with_rainforest_litter"},
@@ -438,7 +438,7 @@ minetest.register_decoration({
 })
 
 
-minetest.register_decoration({
+core.register_decoration({
 	name = "islands:grass",
 	deco_type = "simple",
 	place_on = {"default:dirt_with_rainforest_litter","default:dirt_with_grass"},
@@ -456,7 +456,7 @@ minetest.register_decoration({
 	decoration = "islands:grass",
 })
 
-minetest.register_decoration({
+core.register_decoration({
 	name = "islands:underbrush",
 	deco_type = "simple",
 	place_on = {"default:dirt_with_rainforest_litter"},
@@ -475,7 +475,7 @@ minetest.register_decoration({
 })
 
 -- cotton
-minetest.register_decoration({
+core.register_decoration({
 	name = "islands:cotton_bush",
 	deco_type = "simple",
 	place_on = {"default:dirt_with_rainforest_litter","default:dirt_with_grass"},
@@ -493,7 +493,7 @@ minetest.register_decoration({
 	decoration = "farming:cotton_8",
 })
 
-	minetest.register_decoration({
+	core.register_decoration({
 		name = "islands:corals",
 		deco_type = "simple",
 		place_on = {"default:sand"},
@@ -519,7 +519,7 @@ minetest.register_decoration({
 
 	-- Kelp
 
-	minetest.register_decoration({
+	core.register_decoration({
 		name = "islands:kelp",
 		deco_type = "simple",
 		place_on = {"islands:seabed"},
@@ -541,7 +541,7 @@ minetest.register_decoration({
 		param2_max = 96,
 	})
 
-minetest.register_craft({
+core.register_craft({
 	output = "islands:wood 4",
 	recipe = {
 		{"islands:palm_tree"},

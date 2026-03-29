@@ -1,6 +1,6 @@
 islands= {}
 
-local mpath = minetest.get_modpath('islands')
+local mpath = core.get_modpath('islands')
 
 
 
@@ -17,8 +17,8 @@ core.register_mapgen_script(mpath .. '/mapgen.lua')
 
 --minetest.set_mapgen_params({mgname = "singlenode", flags = "nolight"})
 
-minetest.set_mapgen_setting('mg_name','singlenode',true)
-minetest.set_mapgen_setting('flags','nolight',true)
+core.set_mapgen_setting('mg_name','singlenode',true)
+core.set_mapgen_setting('flags','nolight',true)
 
 core.set_gen_notify('custom', nil, {'islands:time'})
 local ngen = 0
@@ -43,7 +43,7 @@ local get_terrain_height = common.get_terrain_height
 local nobj_terrain, nobj_hills, nobj_cliffs
 local init = false
 
-minetest.register_on_newplayer(function(obj)
+core.register_on_newplayer(function(obj)
 	if not init then
 		init = true
 
@@ -65,10 +65,10 @@ minetest.register_on_newplayer(function(obj)
 	local inv = obj:get_inventory()
 	inv:add_item('main','binoculars:binoculars')
 	local pos = obj:get_pos()
-	local node = minetest.get_node(pos)
+	local node = core.get_node(pos)
 	if height<2 then
 		pos.y = 2
-		minetest.add_entity(pos,'boats:boat')
+		core.add_entity(pos,'boats:boat')
 		pos.y = 3
 		obj:set_pos(pos)
 	else
