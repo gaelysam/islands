@@ -22,16 +22,28 @@ minetest.set_mapgen_setting('flags','nolight',true)
 
 local get_terrain_height = common.get_terrain_height
 
-minetest.register_on_newplayer(function(obj)
-	local nobj_terrain = minetest.get_perlin_map(common.np_terrain, {x=1,y=1,z=0})
-	local nobj_hills = minetest.get_perlin_map(common.np_hills, {x=1,y=1,z=0})
-	local nobj_cliffs = minetest.get_perlin_map(common.np_cliffs, {x=1,y=1,z=0})
-	local th=nobj_terrain:get_2d_map({x=1,y=1})
-	local hh=nobj_hills:get_2d_map({x=1,y=1})
-	local ch=nobj_cliffs:get_2d_map({x=1,y=1})
-	local height = get_terrain_height(th[1][1],hh[1][1],ch[1][1])
+local nobj_terrain, nobj_hills, nobj_cliffs
+local init = false
 
-	minetest.set_timeofday(0.30)
+minetest.register_on_newplayer(function(obj)
+	if not init then
+		init = true
+
+		nobj_terrain = core.get_value_noise(common.np_terrain)
+		nobj_hills = core.get_value_noise(common.np_hills)
+		nobj_cliffs = core.get_value_noise(common.np_cliffs)
+
+		core.set_timeofday(0.30)
+	end
+
+	local pos = {x=1, y=1}
+	local th=nobj_terrain:get_2d(pos)
+	local hh=nobj_hills:get_2d(pos)
+	local ch=nobj_cliffs:get_2d(pos)
+	local height = get_terrain_height(
+		nobj_terrain:get_2d(pos), nobj_hills:get_2d(pos), nobj_cliffs:get_2d(pos)
+	)
+
 	local inv = obj:get_inventory()
 	inv:add_item('main','binoculars:binoculars')
 	local pos = obj:get_pos()
