@@ -52,66 +52,68 @@ local hills_thresh = common.hills_thresh
 
 -- On generated function.
 
+local init = false
 -- 'minp' and 'maxp' are the minimum and maximum positions of the mapchunk that
 -- define the 3D volume.
 minetest.register_on_generated(function(vm, minp, maxp, seed)
 	-- Start time of mapchunk generation.
 	local t0 = os.clock()
 
-	local sidelen = maxp.x - minp.x + 1
---	local permapdims3d = {x = sidelen, y = sidelen, z = sidelen}
-	local permapdims3d = {x = sidelen, y = sidelen, z = 0}
+	if not init then
+		init = true
+
+		local permapdims = {x = maxp.x-minp.x+1, y = maxp.z-minp.z+1, z=1}
+		nobj_terrain = core.get_value_noise_map(common.np_terrain, permapdims)
+		nobj_var     = core.get_value_noise_map(common.np_var,     permapdims)
+		nobj_hills   = core.get_value_noise_map(common.np_hills,   permapdims)
+		nobj_cliffs  = core.get_value_noise_map(common.np_cliffs,  permapdims)
+		nobj_trees   = core.get_value_noise_map(common.np_trees,   permapdims)
+	end
+
+	local minp2d = {x=minp.x, y=minp.z}
 
 	-- base terrain
-	nobj_terrain = nobj_terrain or
-		minetest.get_perlin_map(common.np_terrain, permapdims3d)
-	isln_terrain=nobj_terrain:get_2d_map({x=minp.x,y=minp.z})
+	isln_terrain=nobj_terrain:get_2d_map_flat(minp2d, isln_terrain)
 
 	-- base variation
-	nobj_var = nobj_var or
-		minetest.get_perlin_map(common.np_var, permapdims3d)
-	isln_var=nobj_var:get_2d_map({x=minp.x,y=minp.z})
+	isln_var=convex and nobj_var:get_2d_map_flat(minp2d, isln_var)
 
 	-- hills
-	nobj_hills = nobj_hills or
-		minetest.get_perlin_map(common.np_hills, permapdims3d)
-	isln_hills=nobj_hills:get_2d_map({x=minp.x+hills_offset,y=minp.z+hills_offset})
+	isln_hills=nobj_hills:get_2d_map_flat({x=minp2d.x+hills_offset,y=minp2d.y+hills_offset}, isln_hills)
 
 	-- cliffs
-	nobj_cliffs = nobj_cliffs or
-		minetest.get_perlin_map(common.np_cliffs, permapdims3d)
-	isln_cliffs=nobj_cliffs:get_2d_map({x=minp.x,y=minp.z})
+	isln_cliffs=nobj_cliffs:get_2d_map_flat(minp2d, isln_cliffs)
 
 	-- trees
-	nobj_trees = nobj_trees or
-		minetest.get_perlin_map(common.np_trees, permapdims3d)
-	isln_trees=nobj_trees:get_2d_map({x=minp.x,y=minp.z})
+	isln_trees=nobj_trees:get_2d_map_flat(minp2d, isln_trees)
 
 	local emin, emax = vm:get_emerged_area()
 	local area = VoxelArea:new{MinEdge = emin, MaxEdge = emax}
 	vm:get_data(data)
 
 
-	for z = 1, sidelen do
-		base_heightmap[z]={}
-		result_heightmap[z]={}
-		for x = 1, sidelen do
-			local theight = isln_terrain[z][x] + (convex and isln_var[z][x] or 0)
-			local hheight = isln_hills[z][x]
-			local cheight = isln_cliffs[z][x]
-			base_heightmap[z][x]=theight
-			result_heightmap[z][x]=get_terrain_height(theight,hheight,cheight)
+	local i = 1
+	for z = minp.z, maxp.z do
+		for x = minp.x, maxp.x do
+			local theight = isln_terrain[i] + (convex and isln_var[i] or 0)
+			local hheight = isln_hills[i]
+			local cheight = isln_cliffs[i]
+			base_heightmap[i]=theight
+			result_heightmap[i]=get_terrain_height(theight,hheight,cheight)
+			i = i + 1
 		end
 	end
 
+	i = 1
+	local noise_ystride = maxp.x - minp.x + 1
 	for z = minp.z, maxp.z do
 		for y = minp.y, maxp.y do
+			local vi = area:index(minp.x, y, z)
 			for x = minp.x, maxp.x do
-				local vi = area:index(x, y, z)
-				local bheight = base_heightmap[z-minp.z+1][x-minp.x+1]
-				local theight = result_heightmap[z-minp.z+1][x-minp.x+1]
+				local bheight = base_heightmap[i]
+				local theight = result_heightmap[i]
 
-				local dirt = (theight > 2 and theight < hills_thresh and isln_trees[z-minp.z+1][x-minp.x+1] > 0) and c_dirt_l or c_dirt_g
+				local dirt = (theight > 2 and theight < hills_thresh and isln_trees[i] > 0) and c_dirt_l or c_dirt_g
 
 				if theight > y then
 					data[vi] = c_stone
@@ -120,6 +122,13 @@ minetest.register_on_generated(function(vm, minp, maxp, seed)
 				elseif y <= 1 then
 					data[vi] = c_water
 				end
+
+				i = i + 1
+				vi = vi + 1
+			end
+
+			if y < maxp.y then
+				i = i - noise_ystride
 			end
 		end
 	end
