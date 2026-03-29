@@ -143,6 +143,7 @@ minetest.register_on_generated(function(vm, minp, maxp, seed)
 -- 	end)
 
 	-- Print generation time of this mapchunk.
-	local chugent = ceil((os.clock() - t0) * 1000)
-	print ("[islands] Mapchunk generation time " .. chugent .. " ms")
+	local chugent = os.clock() - t0
+	core.log('verbose', "[islands] Mapchunk generation time " .. ceil(chugent*1000) .. " ms")
+	core.save_gen_notify('islands:time', chugent)
 end)

@@ -20,6 +20,24 @@ core.register_mapgen_script(mpath .. '/mapgen.lua')
 minetest.set_mapgen_setting('mg_name','singlenode',true)
 minetest.set_mapgen_setting('flags','nolight',true)
 
+core.set_gen_notify('custom', nil, {'islands:time'})
+local ngen = 0
+local sumtime = 0
+local sumtime2 = 0
+core.register_on_generated(function()
+	local gennotify = core.get_mapgen_object('gennotify')
+	local t = gennotify.custom['islands:time']
+	ngen = ngen + 1
+	sumtime = sumtime + t
+	sumtime2 = sumtime2 + t*t
+end)
+
+core.register_on_shutdown(function()
+	local avg = sumtime / ngen
+	local std = math.sqrt(sumtime2/ngen - avg*avg)
+	core.log("action", ("[islands] Mapgen statistics:\n- Mapgen calls: %4d\n- Mean time: %5.3f s\n- Standard deviation: %5.3f s"):format(ngen, avg, std))
+end)
+
 local get_terrain_height = common.get_terrain_height
 
 local nobj_terrain, nobj_hills, nobj_cliffs
